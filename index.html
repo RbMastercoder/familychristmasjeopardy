@@ -3123,7 +3123,7 @@ function mini(){
     
 
 
-<audio id="jeopardy-music" src="jeopardy.mp3" preload="auto"></audio>
+<audio id="jeopardy-music" src="https://github.io" preload="auto"></audio>
 
 <div id="jl-retro-bar" style="position:fixed; bottom:12px; right:12px; z-index:9999; display:flex; align-items:stretch; background:#060CE9; border:3px solid #000; box-shadow: 4px 4px 0px #000; font-family: Arial, Helvetica, sans-serif; user-select:none;">
   <div id="jl-timer" style="padding:8px 14px; font-size:22px; font-weight:900; color:#FFCC00; background:#00008B; border-right:3px solid #000; letter-spacing:1px; display:flex; align-items:center;">
@@ -3146,15 +3146,27 @@ function mini(){
     timerEl.style.color = jlTimeLeft <= 5 ? '#FF3333' : '#FFCC00';
   }
 
+  function resetAudio(m) {
+    if (!m) return;
+    m.pause();
+    if (m.readyState > 0) {
+      try { m.currentTime = 0; } catch (e) {}
+    }
+  }
+
   function startJeopardyRound() {
     stopAndResetRound();
     jlIsRunning = true;
     var m = document.getElementById('jeopardy-music');
     var btn = document.getElementById('music-btn');
 
-    if (m.src) {
-      m.currentTime = 0;
-      m.play().catch(function(){});
+    if (m) {
+      if (m.readyState > 0) {
+        try { m.currentTime = 0; } catch (e) {}
+      }
+      m.play().catch(function(err) {
+        console.error('Audio play failed:', err);
+      });
     }
     btn.textContent = '■ Stop / Reset (M)';
 
@@ -3164,10 +3176,7 @@ function mini(){
       if (jlTimeLeft <= 0) {
         clearInterval(jlTimerInterval);
         jlIsRunning = false;
-        if (m.src) {
-          m.pause();
-          m.currentTime = 0;
-        }
+        resetAudio(m);
         document.getElementById('jl-timer').textContent = 'TIME!';
         btn.textContent = '↺ Reset (M)';
       }
@@ -3181,15 +3190,11 @@ function mini(){
     updateTimerDisplay();
 
     var m = document.getElementById('jeopardy-music');
-    if (m.src) {
-      m.pause();
-      m.currentTime = 0;
-    }
-    document.getElementById('music-btn').textContent = m.src ? '▶ Start (M)' : '▶ Start (M)';
+    resetAudio(m);
+    document.getElementById('music-btn').textContent = '▶ Start (M)';
   }
 
   function toggleJeopardyRound() {
-    var m = document.getElementById('jeopardy-music');
     if (jlIsRunning || document.getElementById('jl-timer').textContent === 'TIME!') {
       stopAndResetRound();
     } else {
@@ -3222,6 +3227,7 @@ function mini(){
     }
   });
 </script>
+
 
 
 
