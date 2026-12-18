@@ -3164,9 +3164,12 @@ function mini(){
       if (m.readyState > 0) {
         try { m.currentTime = 0; } catch (e) {}
       }
-      m.play().catch(function(err) {
-        console.error('Audio play failed:', err);
-      });
+      var playPromise = m.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(function(err) {
+          alert('Audio blocked: ' + err.message);
+        });
+      }
     }
     btn.textContent = '■ Stop / Reset (M)';
 
@@ -3202,23 +3205,19 @@ function mini(){
     }
   }
 
-  // Auto-start when clicking a dollar-value tile on the JeopardyLabs board
   document.addEventListener('click', function(e) {
     var target = e.target;
     var text = target.textContent ? target.textContent.trim() : '';
 
-    // Auto-start if a point tile (100 - 1000) is clicked
     if (/^(100|200|300|400|500|600|800|1000)$/.test(text) && !target.closest('#jl-retro-bar')) {
-      setTimeout(startJeopardyRound, 100);
+      startJeopardyRound();
     }
 
-    // Auto-stop and reset when clicking "Continue" or "Reveal"
     if (/^(Continue|Reveal Correct Response)/i.test(text)) {
       stopAndResetRound();
     }
   });
 
-  // Keyboard shortcuts: M to toggle, Spacebar or ESC to stop & reset
   document.addEventListener('keydown', function(e) {
     if (e.key === 'm' || e.key === 'M') {
       toggleJeopardyRound();
@@ -3227,9 +3226,6 @@ function mini(){
     }
   });
 </script>
-
-
-
 
 </body>
 </html>
